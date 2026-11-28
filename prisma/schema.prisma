@@ -13,27 +13,28 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  courses       Course[]
-  enrollments    Enrollment[]
-  lessonProgress LessonProgress[]
+  id               String            @id
+  name             String
+  email            String
+  emailVerified    Boolean           @default(false)
+  image            String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  courses          Course[]
+  enrollments      Enrollment[]
+  lessonProgress   LessonProgress[]
   xpTransactions   XpTransaction[]
   userAchievements UserAchievement[]
   userChallenges   UserChallenge[]
-  forumComments ForumComment[]
-forumMentions ForumMention[]
-  role       String?
-  banned     Boolean?  @default(false)
-  banReason  String?
-  banExpires DateTime?
+  forumComments    ForumComment[]
+  certificates     Certificate[]
+  forumMentions    ForumMention[]
+  role             String?
+  banned           Boolean?          @default(false)
+  banReason        String?
+  banExpires       DateTime?
 
   @@unique([email])
   @@map("user")
@@ -97,15 +98,15 @@ model Uploader {
   fileSize  Int
   createdAt DateTime @default(now())
 
-  fileKey   String?  @unique
-  userId    String?
+  fileKey String? @unique
+  userId  String?
 
   @@index([userId])
   @@map("uploads")
 }
 
 model Course {
-  id               String   @id @default(cuid())
+  id               String        @id @default(cuid())
   title            String
   description      String
   fileKey          String
@@ -113,15 +114,16 @@ model Course {
   level            String
   category         String
   status           String
-  slug             String   @unique
+  slug             String        @unique
   smallDescription String
   userId           String
-  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  certificates     Certificate[]
+  chapter          Chapter[]
+  enrollments      Enrollment[]
 
-  chapter Chapter[]
-  enrollments Enrollment[]
   @@index([userId])
   @@map("courses")
 }
@@ -161,16 +163,13 @@ model Lesson {
   videoKey     String?
   position     Int
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  Chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  chapterId String
-  progress LessonProgress[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  Chapter       Chapter          @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  chapterId     String
+  progress      LessonProgress[]
   forumComments ForumComment[]
 }
-
-
-
 
 model Enrollment {
   id        String           @id @default(cuid())
@@ -200,7 +199,6 @@ model LessonProgress {
   @@unique([userId, lessonId])
   @@index([lessonId])
 }
-
 
 enum EnrollmentStatus {
   Pending
@@ -274,13 +272,13 @@ model UserChallenge {
 }
 
 model ForumComment {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   content   String
   userId    String
   lessonId  String
   parentId  String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   deletedAt DateTime?
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -307,4 +305,22 @@ model ForumMention {
 
   @@unique([commentId, userId])
   @@index([userId])
+}
+
+model Certificate {
+  id          String   @id @default(cuid())
+  code        String   @unique @default(uuid())
+  userId      String
+  courseId    String
+  studentName String
+  courseTitle String
+  duration    Int
+  completedAt DateTime
+  issuedAt    DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, courseId])
+  @@index([courseId])
 }

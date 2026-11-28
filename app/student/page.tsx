@@ -7,7 +7,7 @@ import { getMyCourses } from "@/app/data/student/get-my-courses";
 import { getCourseProgress } from "@/app/data/student/get-course-progress";
 import { getNextLesson } from "@/app/data/student/get-next-lesson";
 import { getUserGamification } from "@/app/data/student/get-user-gamification";
-
+import { CertificatesPanel } from "./_components/certificates-panel";
 import { AchievementsPanel } from "./_components/achievements-panel";
 import { getUserAchievements } from "@/app/data/student/get-user-achievements";
 
@@ -410,7 +410,20 @@ export default async function StudentPage() {
           </div>
         )}
       </section>
-
+{/* Certificados de conclusão */}
+<CertificatesPanel
+  userId={session.user.id}
+  completedCourses={coursesWithProgress
+    .filter(
+      (item) =>
+        item.progress.totalLessons > 0 &&
+        item.progress.percentage === 100
+    )
+    .map((item) => ({
+      id: item.courseId,
+      title: item.course.title,
+    }))}
+/>
       {/* Explorar mais cursos */}
       <div className="mt-8">
         <Link

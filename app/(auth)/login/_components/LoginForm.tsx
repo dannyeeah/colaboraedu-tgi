@@ -21,10 +21,14 @@ import { toast } from "sonner";
 
 export function LoginForm() {
   const router = useRouter();
+
   const [githubPending, startGithubTransition] = useTransition();
   const [googlePending, startGoogleTransition] = useTransition();
   const [emailPending, startEmailTransition] = useTransition();
+
   const [email, setEmail] = useState("");
+
+  const isPending = githubPending || googlePending || emailPending;
 
   async function signInWithGithub() {
     startGithubTransition(async () => {
@@ -33,10 +37,12 @@ export function LoginForm() {
         callbackURL: "/login",
         fetchOptions: {
           onSuccess: () => {
-            toast.success("Signed in with Github, you will be redirected...");
+            toast.success("Redirecionando para o GitHub...");
           },
           onError: () => {
-            toast.error("Internal server error");
+            toast.error(
+              "Não foi possível entrar com o GitHub. Tente novamente."
+            );
           },
         },
       });
@@ -50,10 +56,12 @@ export function LoginForm() {
         callbackURL: "/login",
         fetchOptions: {
           onSuccess: () => {
-            toast.success("Signed in with Google, you will be redirected...");
+            toast.success("Redirecionando para o Google...");
           },
           onError: () => {
-            toast.error("Internal server error");
+            toast.error(
+              "Não foi possível entrar com o Google. Tente novamente."
+            );
           },
         },
       });
@@ -61,17 +69,38 @@ export function LoginForm() {
   }
 
   function signInWithEmail() {
+    const emailValidado = email.trim();
+
+    if (!emailValidado) {
+      toast.error("Informe seu endereço de e-mail.");
+      return;
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(emailValidado)) {
+      toast.error("Informe um endereço de e-mail válido.");
+      return;
+    }
+
     startEmailTransition(async () => {
       await authClient.emailOtp.sendVerificationOtp({
-        email: email,
+        email: emailValidado,
         type: "sign-in",
         fetchOptions: {
           onSuccess: () => {
-            toast.success("Email send");
-            router.push(`/verify-request?email=${email}`);
+            toast.success(
+              "Código de verificação solicitado com sucesso!"
+            );
+
+            router.push(
+              `/verify-request?email=${encodeURIComponent(emailValidado)}`
+            );
           },
           onError: () => {
-            toast.message("Error sending email");
+            toast.error(
+              "Não foi possível enviar o código. Tente novamente."
+            );
           },
         },
       });
@@ -81,16 +110,19 @@ export function LoginForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-xl">Welcome back!</CardTitle>
+        <CardTitle className="text-xl">
+          Boas-vindas ao ColaboraEdu!
+        </CardTitle>
+
         <CardDescription>
-          Login with your Github or Email account
+          Entre ou crie sua conta utilizando o Google, GitHub ou e-mail.
         </CardDescription>
       </CardHeader>
 
       <CardContent className="flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-2">
           <Button
-            disabled={githubPending}
+            disabled={isPending}
             onClick={signInWithGithub}
             className="w-full flex items-center justify-center gap-2"
             variant="outline"
@@ -98,18 +130,18 @@ export function LoginForm() {
             {githubPending ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                <span>Loading...</span>
+                <span>Aguarde...</span>
               </>
             ) : (
               <>
                 <SiGithub className="size-4 shrink-0" />
-                Github
+                GitHub
               </>
             )}
           </Button>
 
           <Button
-            disabled={googlePending}
+            disabled={isPending}
             onClick={signInWithGoogle}
             className="w-full flex items-center justify-center gap-2"
             variant="outline"
@@ -117,7 +149,7 @@ export function LoginForm() {
             {googlePending ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                <span>Loading...</span>
+                <span>Aguarde...</span>
               </>
             ) : (
               <>
@@ -130,38 +162,51 @@ export function LoginForm() {
 
         <div className="flex w-full items-center justify-center gap-4">
           <Separator className="flex-1" />
+
           <span className="text-muted-foreground font-bold text-xs">
-            Or continue with
+            Ou continue com
           </span>
+
           <Separator className="flex-1" />
         </div>
 
-        <div className="grid gap-3">
+        <form
+          className="grid gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            signInWithEmail();
+          }}
+        >
           <div className="grid gap-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email">E-mail</Label>
+
             <Input
+              id="email"
+              name="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(event) => setEmail(event.target.value)}
               type="email"
-              placeholder="m@example.com"
+              placeholder="seuemail@exemplo.com"
+              autoComplete="email"
+              disabled={isPending}
               required
             />
           </div>
 
-          <Button onClick={signInWithEmail} disabled={emailPending}>
+          <Button type="submit" disabled={isPending}>
             {emailPending ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
-                <span>Loading...</span>
+                <span>Enviando código...</span>
               </>
             ) : (
               <>
                 <Send className="size-4" />
-                <span>Continue with Email</span>
+                <span>Continuar com e-mail</span>
               </>
             )}
           </Button>
-        </div>
+        </form>
       </CardContent>
     </Card>
   );

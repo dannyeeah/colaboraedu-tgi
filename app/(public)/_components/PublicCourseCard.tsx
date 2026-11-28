@@ -4,7 +4,11 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useConstructUrl } from "@/hooks/use-construct-url";
-import { School, TimerIcon } from "lucide-react";
+import {
+  getCourseCategoryLabel,
+  getCourseLevelLabel,
+} from "@/lib/course-labels";
+import { ArrowRight, Tag, TimerIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -16,45 +20,60 @@ export function PublicCourseCard({ data }: iAppProps) {
   const thumbnailUrl = useConstructUrl(data.fileKey);
 
   return (
-    <Card className="group relative py-0 gap-0">
-      <Badge className="absolute top-2 right-2 z-10">{data.level}</Badge>
+    <Card className="group relative flex h-full flex-col overflow-hidden py-0 gap-0">
+      <Badge className="absolute top-2 right-2 z-10">
+        {getCourseLevelLabel(data.level)}
+      </Badge>
 
       <Image
         width={600}
         height={400}
-        className="w-full rounded-t-xl aspect-video h-full object-cover"
+        className="w-full rounded-t-xl aspect-video object-cover"
         src={thumbnailUrl}
-        alt="Imagem em miniatura do curso"
+        alt={`Imagem de capa do curso ${data.title}`}
       />
 
-      <CardContent className="p-4">
+      <CardContent className="flex flex-1 flex-col p-4">
         <Link
           className="font-medium text-lg line-clamp-2 hover:underline group-hover:text-primary transition-colors"
           href={`/courses/${data.slug}`}
         >
           {data.title}
         </Link>
+
         <p className="line-clamp-2 text-sm text-muted-foreground leading-tight mt-2">
           {data.smallDescription}
         </p>
 
-        <div className="mt-4 flex items-center gap-x-5">
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <div className="flex items-center gap-x-2">
             <TimerIcon className="size-6 p-1 rounded-md text-primary bg-primary/10" />
-            <p className="text-sm text-muted-foreground">{data.duration}</p>
+
+            <p className="text-sm text-muted-foreground">
+              {data.duration}h
+            </p>
           </div>
+
           <div className="flex items-center gap-x-2">
-            <School className="size-6 p-1 rounded-md text-primary bg-primary/10" />
-            <p className="text-sm text-muted-foreground">{data.category}</p>
+            <Tag className="size-6 p-1 rounded-md text-primary bg-primary/10" />
+
+            <p className="text-sm text-muted-foreground">
+              {getCourseCategoryLabel(data.category)}
+            </p>
           </div>
         </div>
 
-        <Link
-          href={`/courses/${data.slug}`}
-          className={buttonVariants({ className: "w-full mt-4" })}
-        >
-          Saber mais
-        </Link>
+        <div className="mt-auto pt-4">
+          <Link
+            href={`/courses/${data.slug}`}
+            className={buttonVariants({
+              className: "w-full",
+            })}
+          >
+            Conhecer curso
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
       </CardContent>
     </Card>
   );
@@ -62,32 +81,41 @@ export function PublicCourseCard({ data }: iAppProps) {
 
 export function PublicCourseCardSkeleton() {
   return (
-    <Card className="group relative py-0 gap-0">
-      <div className="absolute top-2 right-2 z-10 flex items-center">
+    <Card className="group relative flex h-full flex-col overflow-hidden py-0 gap-0">
+      <div className="absolute top-2 right-2 z-10">
         <Skeleton className="h-6 w-20 rounded-full" />
       </div>
+
       <div className="w-full relative h-fit">
         <Skeleton className="w-full rounded-t-xl aspect-video" />
       </div>
 
-      <CardContent className="p-4">
+      <CardContent className="flex flex-1 flex-col p-4">
         <div className="space-y-2">
           <Skeleton className="h-6 w-full" />
           <Skeleton className="h-6 w-3/4" />
         </div>
 
+        <div className="mt-2 space-y-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-4/5" />
+        </div>
+
         <div className="mt-4 flex items-center gap-x-5">
           <div className="flex items-center gap-x-2">
             <Skeleton className="size-6 rounded-md" />
-            <Skeleton className="h-4 w-8" />
+            <Skeleton className="h-4 w-10" />
           </div>
+
           <div className="flex items-center gap-x-2">
             <Skeleton className="size-6 rounded-md" />
-            <Skeleton className="h-4 w-8" />
+            <Skeleton className="h-4 w-24" />
           </div>
         </div>
 
-        <Skeleton className="mt-4 w-full h-10 rounded-md" />
+        <div className="mt-auto pt-4">
+          <Skeleton className="w-full h-10 rounded-md" />
+        </div>
       </CardContent>
     </Card>
   );

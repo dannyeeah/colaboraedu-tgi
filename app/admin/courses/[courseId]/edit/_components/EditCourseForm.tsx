@@ -11,6 +11,11 @@ import {
   CourseSchemaType,
   courseStatus,
 } from "@/lib/zodSchemas";
+import {
+  getCourseCategoryLabel,
+  getCourseLevelLabel,
+  getCourseStatusLabel,
+} from "@/lib/course-labels";
 import { Loader2, PlusIcon, SparkleIcon } from "lucide-react";
 import slugify from "slugify";
 import { useState, useTransition } from "react";
@@ -157,7 +162,7 @@ export function EditCourseForm({ data }: iAppProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Slug (URL)</FieldLabel>
+              <FieldLabel htmlFor={field.name}>Endereço do curso (URL)</FieldLabel>
               <Input
                 {...field}
                 id={field.name}
@@ -186,7 +191,7 @@ export function EditCourseForm({ data }: iAppProps) {
             form.setValue("slug", slug, { shouldValidate: true });
           }}
         >
-          Gerar Slug <SparkleIcon className="ml-1" size={16} />
+          Gerar URL <SparkleIcon className="ml-1" size={16} />
         </Button>
       </div>
 
@@ -198,7 +203,7 @@ export function EditCourseForm({ data }: iAppProps) {
             <FieldLabel htmlFor={field.name}>Resumo curto</FieldLabel>
             <Textarea
               {...field}
-              placeholder="Uma frase que resuma o curso (aparece nos cards)"
+              placeholder="Uma breve descrição para apresentar o curso no catálogo"
               className="min-h-30"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -266,7 +271,7 @@ export function EditCourseForm({ data }: iAppProps) {
                 <SelectContent>
                   {courseCategories.map((category) => (
                     <SelectItem key={category} value={category}>
-                      {category}
+                      {getCourseCategoryLabel(category)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -281,7 +286,7 @@ export function EditCourseForm({ data }: iAppProps) {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Nivel</FieldLabel>
+              <FieldLabel htmlFor={field.name}>Nível de dificuldade</FieldLabel>
               <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Selecione o nível" />
@@ -289,7 +294,7 @@ export function EditCourseForm({ data }: iAppProps) {
                 <SelectContent>
                   {courseLevels.map((category) => (
                     <SelectItem key={category} value={category}>
-                      {category}
+                      {getCourseLevelLabel(category)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -335,7 +340,7 @@ export function EditCourseForm({ data }: iAppProps) {
                 <SelectContent>
                   {courseStatus.map((status) => (
                     <SelectItem key={status} value={status}>
-                      {status}
+                      {getCourseStatusLabel(status)}
                     </SelectItem>
                   ))}
                 </SelectContent>

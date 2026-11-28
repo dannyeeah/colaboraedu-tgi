@@ -17,6 +17,11 @@ import {
   CourseSchemaType,
   courseStatus,
 } from "@/lib/zodSchemas";
+import {
+  getCourseCategoryLabel,
+  getCourseLevelLabel,
+  getCourseStatusLabel,
+} from "@/lib/course-labels";
 import { ArrowLeft, Loader2, PlusIcon, SparkleIcon } from "lucide-react";
 import Link from "next/link";
 import slugify from "slugify";
@@ -102,7 +107,7 @@ export default function CourseCreationgPage() {
       );
 
       if (error) {
-        toast.error("An unexpected error ocurred. Please try again");
+        toast.error("Ocorreu um erro inesperado. Tente novamente.");
         return;
       }
 
@@ -145,14 +150,14 @@ export default function CourseCreationgPage() {
         >
           <ArrowLeft className="size-4" />
         </Link>
-        <h1 className="text-2xl font-bold">Criar Cursos</h1>
+        <h1 className="text-2xl font-bold">Criar Curso</h1>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>Informações básicas</CardTitle>
           <CardDescription>
-            Fornecer Informações básicas sobre os cursos
+            Preencha as informações básicas do curso.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -185,7 +190,7 @@ export default function CourseCreationgPage() {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Slug (URL)</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>Endereço do curso (URL)</FieldLabel>
                     <Input
                       {...field}
                       id={field.name}
@@ -216,7 +221,7 @@ export default function CourseCreationgPage() {
                   form.setValue("slug", slug, { shouldValidate: true });
                 }}
               >
-                Gerar Slug <SparkleIcon className="ml-1" size={16} />
+                Gerar URL <SparkleIcon className="ml-1" size={16} />
               </Button>
             </div>
 
@@ -228,7 +233,7 @@ export default function CourseCreationgPage() {
                   <FieldLabel htmlFor={field.name}>Resumo curto</FieldLabel>
                   <Textarea
                     {...field}
-                    placeholder="Uma frase que resuma o curso (aparece nos cards)"
+                    placeholder="Uma breve descrição para apresentar o curso no catálogo"
                     className="min-h-30"
                   />
                   {fieldState.invalid && (
@@ -305,7 +310,7 @@ export default function CourseCreationgPage() {
                       <SelectContent>
                         {courseCategories.map((category) => (
                           <SelectItem key={category} value={category}>
-                            {category}
+                            {getCourseCategoryLabel(category)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -322,7 +327,7 @@ export default function CourseCreationgPage() {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={field.name}>Nivel</FieldLabel>
+                    <FieldLabel htmlFor={field.name}>Nível de dificuldade</FieldLabel>
                     <Select
                       onValueChange={field.onChange}
                       defaultValue={field.value}
@@ -331,9 +336,9 @@ export default function CourseCreationgPage() {
                         <SelectValue placeholder="Selecione o nível" />
                       </SelectTrigger>
                       <SelectContent>
-                        {courseLevels.map((category) => (
-                          <SelectItem key={category} value={category}>
-                            {category}
+                        {courseLevels.map((level) => (
+                          <SelectItem key={level} value={level}>
+                            {getCourseLevelLabel(level)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -388,7 +393,7 @@ export default function CourseCreationgPage() {
                       <SelectContent>
                         {courseStatus.map((status) => (
                           <SelectItem key={status} value={status}>
-                            {status}
+                            {getCourseStatusLabel(status)}
                           </SelectItem>
                         ))}
                       </SelectContent>

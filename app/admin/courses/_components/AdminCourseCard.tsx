@@ -13,6 +13,11 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { useConstructUrl } from "@/hooks/use-construct-url";
 import {
+  getCourseCategoryLabel,
+  getCourseLevelLabel,
+  getCourseStatusLabel,
+} from "@/lib/course-labels";
+import {
   ArrowRight,
   Eye,
   MoreVertical,
@@ -20,6 +25,7 @@ import {
   School,
   TimerIcon,
   Trash2,
+  Tag,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -30,26 +36,48 @@ interface iAppProps {
 
 export function AdmincourseCard({ data }: iAppProps) {
   const thumbnailUrl = useConstructUrl(data.fileKey);
+
+  const statusClassName =
+    data.status === "Published"
+      ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
+      : data.status === "Archived"
+        ? "bg-muted text-muted-foreground"
+        : "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300";
+
   return (
-    <Card className="group relative py-0 gap-0">
+    <Card className="group relative py-0 gap-0 overflow-hidden">
+      <div className="absolute top-2 left-2 z-10">
+        <span
+          className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${statusClassName}`}
+        >
+          {getCourseStatusLabel(data.status)}
+        </span>
+      </div>
+
       <div className="absolute top-2 right-2 z-10">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="secondary" size="icon">
+            <Button
+              variant="secondary"
+              size="icon"
+              aria-label="Opções do curso"
+            >
               <MoreVertical />
             </Button>
           </DropdownMenuTrigger>
+
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuItem asChild>
               <Link href={`/admin/courses/${data.id}/edit`}>
                 <Pencil className="size-4 mr-2" />
-                Editar Curso
+                Editar curso
               </Link>
             </DropdownMenuItem>
+
             <DropdownMenuItem asChild>
               <Link href={`/courses/${data.slug}`}>
                 <Eye className="size-4 mr-2" />
-                Prévia
+                Visualizar curso
               </Link>
             </DropdownMenuItem>
 
@@ -58,18 +86,19 @@ export function AdmincourseCard({ data }: iAppProps) {
             <DropdownMenuItem asChild>
               <Link href={`/admin/courses/${data.id}/delete`}>
                 <Trash2 className="size-4 mr-2 text-destructive" />
-                Deletar Curso
+                Excluir curso
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+
       <Image
         src={thumbnailUrl}
-        alt="Thumbnail Url"
+        alt={`Imagem de capa do curso ${data.title}`}
         width={600}
         height={400}
-        className="w-full round-t-lg aspect-video h-full object-cover"
+        className="w-full rounded-t-lg aspect-video object-cover"
       />
 
       <CardContent className="p-4">
@@ -84,15 +113,29 @@ export function AdmincourseCard({ data }: iAppProps) {
           {data.smallDescription}
         </p>
 
-        <div className="mt-4 flex items-center gap-x-5">
+        <div className="mt-4 flex items-center gap-2">
+          <Tag className="size-6 p-1 rounded-md text-primary bg-primary/10" />
+
+          <p className="text-sm text-muted-foreground">
+            {getCourseCategoryLabel(data.category)}
+          </p>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
           <div className="flex items-center gap-x-2">
             <TimerIcon className="size-6 p-1 rounded-md text-primary bg-primary/10" />
-            <p className="text-sm text-muted-foreground">{data.duration}h</p>
+
+            <p className="text-sm text-muted-foreground">
+              {data.duration}h
+            </p>
           </div>
 
           <div className="flex items-center gap-x-2">
             <School className="size-6 p-1 rounded-md text-primary bg-primary/10" />
-            <p className="text-sm text-muted-foreground">{data.level}</p>
+
+            <p className="text-sm text-muted-foreground">
+              {getCourseLevelLabel(data.level)}
+            </p>
           </div>
         </div>
 
@@ -102,7 +145,7 @@ export function AdmincourseCard({ data }: iAppProps) {
           })}
           href={`/admin/courses/${data.id}/edit`}
         >
-          Editar Curso <ArrowRight className="size-4" />
+          Editar curso <ArrowRight className="size-4" />
         </Link>
       </CardContent>
     </Card>
@@ -111,22 +154,37 @@ export function AdmincourseCard({ data }: iAppProps) {
 
 export function AdminCourseCardSkeleton() {
   return (
-    <Card className="group relative py-0 gap-0">
-      <div className="absolute top-2 right-2 z-10 flex items-center gap-2">
-        <Skeleton className="h-6 w-16 rounded-full" />
+    <Card className="group relative py-0 gap-0 overflow-hidden">
+      <div className="absolute top-2 left-2 z-10">
+        <Skeleton className="h-6 w-20 rounded-full" />
+      </div>
+
+      <div className="absolute top-2 right-2 z-10">
         <Skeleton className="size-8 rounded-md" />
       </div>
 
       <div className="w-full relative h-fit">
-        <Skeleton className="w-full rounded-t-lg aspect-video h-62.5 object-cover" />
+        <Skeleton className="w-full rounded-t-lg aspect-video" />
       </div>
+
       <CardContent className="p-4">
         <Skeleton className="h-6 w-3/4 mb-2 rounded" />
         <Skeleton className="h-4 w-full mb-4 rounded" />
-        <div className="mt-4 flex items-center gap-x-5">
+
+        <div className="mt-4 flex items-center gap-2">
+          <Skeleton className="size-6 rounded-md" />
+          <Skeleton className="h-4 w-32 rounded" />
+        </div>
+
+        <div className="mt-3 flex items-center gap-x-5">
           <div className="flex items-center gap-2">
             <Skeleton className="size-6 rounded-md" />
             <Skeleton className="h-4 w-10 rounded" />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Skeleton className="size-6 rounded-md" />
+            <Skeleton className="h-4 w-20 rounded" />
           </div>
         </div>
 

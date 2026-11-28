@@ -7,54 +7,84 @@ import {
 } from "./_components/AdminCourseCard";
 import { EmptyState } from "@/components/general/EmptyStae";
 import { Suspense } from "react";
+import { PlusIcon } from "lucide-react";
 
 export default function CoursesPages() {
   return (
-    <>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Seus Cursos</h1>
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight">
+            Gerenciar Cursos
+          </h1>
 
-        <Link className={buttonVariants()} href="/admin/courses/create">
-          Criar cursos
+          <p className="text-sm text-muted-foreground">
+            Crie, edite e acompanhe os cursos disponíveis para gerenciamento.
+          </p>
+        </div>
+
+        <Link
+          className={buttonVariants({
+            className: "w-full sm:w-auto",
+          })}
+          href="/admin/courses/create"
+        >
+          <PlusIcon className="size-4" />
+          Criar curso
         </Link>
       </div>
 
       <Suspense fallback={<AdminCourseCardSkeletonLayout />}>
         <RenderCourses />
       </Suspense>
-    </>
+    </div>
   );
 }
 
 async function RenderCourses() {
   const data = await adminGetCourses();
 
+  if (data.length === 0) {
+    return (
+      <EmptyState
+        title="Nenhum curso encontrado"
+        description="Crie seu primeiro curso e comece a compartilhar conhecimento na plataforma."
+        buttonText="Criar curso"
+        href="/admin/courses/create"
+      />
+    );
+  }
+
   return (
-    <>
-      {data.length === 0 ? (
-        <EmptyState
-          title="Nenhum curso encontrado"
-          description="Crie um novo curso para começar"
-          buttonText="Criar Curso"
-          href="/admin/courses/create"
-        />
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-7">
-          {data.map((course) => (
-            <AdmincourseCard key={course.id} data={course} />
-          ))}
-        </div>
-      )}
-    </>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between">
+        <p className="text-sm text-muted-foreground">
+          {data.length}{" "}
+          {data.length === 1
+            ? "curso encontrado"
+            : "cursos encontrados"}
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+        {data.map((course) => (
+          <AdmincourseCard key={course.id} data={course} />
+        ))}
+      </div>
+    </div>
   );
 }
 
 function AdminCourseCardSkeletonLayout() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 gap-7">
-      {Array.from({ length: 4 }).map((_, index) => (
-        <AdminCourseCardSkeleton key={index} />
-      ))}
+    <div className="space-y-4">
+      <div className="h-5 w-36 animate-pulse rounded bg-muted" />
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <AdminCourseCardSkeleton key={index} />
+        ))}
+      </div>
     </div>
   );
 }

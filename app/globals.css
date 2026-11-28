@@ -12,6 +12,7 @@
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-heading: var(--font-sans);
+
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -20,15 +21,18 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
+
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -41,6 +45,7 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -50,15 +55,22 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* ======================================================
+   COLABORAEDU — MODO CLARO
+====================================================== */
 
 :root {
-  /* Identidade ColaboraEdu */
+  color-scheme: light;
+
+  /* Fundo e textos */
   --background: #f7f8ff;
   --foreground: #1e2545;
 
+  /* Cards */
   --card: #ffffff;
   --card-foreground: #1e2545;
 
+  /* Menus flutuantes */
   --popover: #ffffff;
   --popover-foreground: #1e2545;
 
@@ -91,7 +103,7 @@
   --chart-4: #10b981;
   --chart-5: #fb7185;
 
-  /* Bordas mais modernas */
+  /* Bordas arredondadas */
   --radius: 0.875rem;
 
   /* Menu lateral */
@@ -103,62 +115,122 @@
   --sidebar-accent-foreground: #4f46b5;
   --sidebar-border: #e1e5f2;
   --sidebar-ring: #8177ee;
+
+  /* Sombras */
+  --colabora-shadow: 0 6px 24px rgb(99 91 219 / 7%);
+  --colabora-shadow-hover: 0 12px 32px rgb(99 91 219 / 13%);
+  --colabora-button-shadow: 0 6px 18px rgb(99 91 219 / 25%);
+
+  /* Gradiente */
+  --colabora-gradient: linear-gradient(
+    135deg,
+    #635bdb 0%,
+    #818cf8 55%,
+    #38bdf8 100%
+  );
 }
 
+/* ======================================================
+   COLABORAEDU — MODO ESCURO
+====================================================== */
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  color-scheme: dark;
+
+  /* Fundo azul-marinho */
+  --background: #101426;
+  --foreground: #eef0ff;
+
+  /* Cards */
+  --card: #1b2239;
+  --card-foreground: #eef0ff;
+
+  /* Menus flutuantes */
+  --popover: #202840;
+  --popover-foreground: #eef0ff;
+
+  /* Roxo principal */
+  --primary: #9388ff;
+  --primary-foreground: #151329;
+
+  /* Azul secundário */
+  --secondary: #203451;
+  --secondary-foreground: #a5d8ff;
+
+  /* Áreas neutras */
+  --muted: #252d46;
+  --muted-foreground: #a7b0cb;
+
+  /* Destaques em roxo */
+  --accent: #302951;
+  --accent-foreground: #c4baff;
+
+  /* Estados e bordas */
+  --destructive: #fb7185;
+  --border: #323b58;
+  --input: #3b4563;
+  --ring: #9388ff;
+
+  /* Gráficos coloridos */
+  --chart-1: #a78bfa;
+  --chart-2: #38bdf8;
+  --chart-3: #fbbf24;
+  --chart-4: #34d399;
+  --chart-5: #fb7185;
+
+  /* Menu lateral */
+  --sidebar: #151b30;
+  --sidebar-foreground: #eef0ff;
+  --sidebar-primary: #9388ff;
+  --sidebar-primary-foreground: #151329;
+  --sidebar-accent: #302951;
+  --sidebar-accent-foreground: #c4baff;
+  --sidebar-border: #323b58;
+  --sidebar-ring: #9388ff;
+
+  /* Sombras adaptadas */
+  --colabora-shadow: 0 6px 24px rgb(0 0 0 / 20%);
+  --colabora-shadow-hover: 0 12px 32px rgb(147 136 255 / 15%);
+  --colabora-button-shadow: 0 6px 18px rgb(147 136 255 / 25%);
+
+  /* Gradiente escuro */
+  --colabora-gradient: linear-gradient(
+    135deg,
+    #4338a8 0%,
+    #5145b5 55%,
+    #075985 100%
+  );
 }
+
+/* ======================================================
+   ESTILOS GLOBAIS
+====================================================== */
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     @apply font-sans;
   }
 }
 
-/* ColaboraEdu — identidade visual */
+/* ======================================================
+   COMPONENTES PERSONALIZADOS
+====================================================== */
 
 @layer components {
-  /* Cards mais modernos */
+  /* Cards */
   .colabora-card {
     @apply rounded-2xl border bg-card p-6;
-    box-shadow: 0 6px 24px rgb(99 91 219 / 7%);
+
+    box-shadow: var(--colabora-shadow);
+
     transition:
       transform 0.25s ease,
       box-shadow 0.25s ease;
@@ -166,14 +238,15 @@
 
   .colabora-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 32px rgb(99 91 219 / 13%);
+    box-shadow: var(--colabora-shadow-hover);
   }
 
-  /* Botões com destaque */
+  /* Botões */
   .colabora-button {
     @apply inline-flex items-center justify-center
       rounded-xl bg-primary px-5 py-3
       font-semibold text-primary-foreground;
+
     transition:
       transform 0.2s ease,
       box-shadow 0.2s ease;
@@ -181,26 +254,26 @@
 
   .colabora-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgb(99 91 219 / 25%);
+    box-shadow: var(--colabora-button-shadow);
   }
 
-  /* Títulos de seções */
+  /* Títulos */
   .colabora-title {
     @apply text-2xl font-bold tracking-tight;
+
     color: var(--foreground);
   }
 
-  /* Destaque colorido */
+  /* Gradientes */
   .colabora-gradient {
-    background: linear-gradient(
-      135deg,
-      #635bdb 0%,
-      #818cf8 55%,
-      #38bdf8 100%
-    );
+    background: var(--colabora-gradient);
     color: white;
   }
 }
+
+/* ======================================================
+   ACESSIBILIDADE
+====================================================== */
 
 @media (prefers-reduced-motion: reduce) {
   .colabora-card,

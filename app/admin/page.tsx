@@ -1,5 +1,5 @@
-
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/app/data/admin/require-admin";
 import {
   BookOpenIcon,
   UsersIcon,
@@ -8,26 +8,52 @@ import {
 } from "lucide-react";
 
 export default async function AdminIndexPage() {
+  const session = await requireAdmin();
+
+  const isSuperAdmin = session.user.role === "superadmin";
+
+  const filtroCursos = isSuperAdmin
+    ? {}
+    : { userId: session.user.id };
+
   const [
     totalCursos,
     totalUsuarios,
     matriculasAtivas,
-    cursosConcluidos,
+    cursosComAulas,
   ] = await Promise.all([
-    prisma.course.count(),
-    prisma.user.count(),
-    prisma.enrollment.count({
-      where: { status: "Active" },
+    prisma.course.count({
+      where: filtroCursos,
     }),
+
+    isSuperAdmin
+      ? prisma.user.count()
+      : prisma.user.count({
+          where: {
+            role: "user",
+            enrollments: {
+              some: {
+                status: "Active",
+                course: filtroCursos,
+              },
+            },
+          },
+        }),
+
     prisma.enrollment.count({
       where: {
         status: "Active",
-        course: {
-          chapter: {
-            some: {
-              lessons: {
-                some: {},
-              },
+        course: filtroCursos,
+      },
+    }),
+
+    prisma.course.count({
+      where: {
+        ...filtroCursos,
+        chapter: {
+          some: {
+            lessons: {
+              some: {},
             },
           },
         },
@@ -42,7 +68,9 @@ export default async function AdminIndexPage() {
       icon: BookOpenIcon,
     },
     {
-      titulo: "Usuários Cadastrados",
+      titulo: isSuperAdmin
+        ? "Usuários Cadastrados"
+        : "Estudantes Matriculados",
       valor: totalUsuarios,
       icon: UsersIcon,
     },
@@ -53,7 +81,7 @@ export default async function AdminIndexPage() {
     },
     {
       titulo: "Cursos com Aulas",
-      valor: cursosConcluidos,
+      valor: cursosComAulas,
       icon: CheckCircleIcon,
     },
   ];
@@ -62,10 +90,15 @@ export default async function AdminIndexPage() {
     <main className="space-y-8 px-4 py-8 lg:px-6">
       <div>
         <h1 className="text-3xl font-bold">
-          Painel Administrativo
+          {isSuperAdmin
+            ? "Painel Administrativo"
+            : "Painel do Professor"}
         </h1>
+
         <p className="mt-2 text-muted-foreground">
-          Acompanhe os principais indicadores do ColaboraEdu.
+          {isSuperAdmin
+            ? "Acompanhe os principais indicadores do ColaboraEdu."
+            : "Acompanhe os indicadores dos seus cursos e estudantes."}
         </p>
       </div>
 
@@ -78,11 +111,12 @@ export default async function AdminIndexPage() {
               key={indicador.titulo}
               className="rounded-xl border bg-card p-6 shadow-sm"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="text-sm text-muted-foreground">
                   {indicador.titulo}
                 </p>
-                <Icon className="size-5 text-muted-foreground" />
+
+                <Icon className="size-5 shrink-0 text-muted-foreground" />
               </div>
 
               <p className="mt-4 text-3xl font-bold">

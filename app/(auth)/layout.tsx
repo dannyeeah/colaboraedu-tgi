@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         })}
       >
         <ArrowLeft className="size-4" />
-        Back
+        Voltar
       </Link>
 
       <div className="flex w-full max-w-sm flex-col gap-6">
@@ -22,18 +22,19 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           className="flex items-center justify-center gap-2 self-center font-medium"
           href="/"
         >
-          DemocratizaEdu
+          ColaboraEdu
         </Link>
+
         {children}
 
         <div className="text-balance text-center text-xs text-muted-foreground">
-          By clicking continue, you agree to our{" "}
+          Ao continuar, você concorda com nossos{" "}
           <span className="hover:text-primary hover:underline">
-            Terms of service
+            Termos de Uso
           </span>{" "}
-          and{" "}
+          e com nossa{" "}
           <span className="hover:text-primary hover:underline">
-            Privacy Policy
+            Política de Privacidade
           </span>
           .
         </div>

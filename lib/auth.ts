@@ -8,8 +8,9 @@ import { ac, student, teacher, superadmin } from "./permissions";
 
 export const auth = betterAuth({
   database: prismaAdapter(prisma, {
-    provider: "postgresql", // or "mysql", "postgresql", ...etc
+    provider: "postgresql",
   }),
+
   socialProviders: {
     github: {
       clientId: env.AUTH_GITHUB_CLIENT_ID,
@@ -24,24 +25,40 @@ export const auth = betterAuth({
   plugins: [
     emailOTP({
       async sendVerificationOTP({ email, otp }) {
-        //Implementar o envio do e-mail para o usuário.
         await resend.emails.send({
-          from: "DemocratizaEdu <onboarding@resend.dev>",
+          from: "ColaboraEdu <onboarding@resend.dev>",
           to: [email],
-          subject: "DemocratizaEdu - Verifique seu email",
-          html: `<p>Seu OTP é <strong>${otp}</strong> </p>`,
+          subject: "ColaboraEdu - Código de verificação",
+          html: `
+            <h2>ColaboraEdu</h2>
+
+            <p>Olá!</p>
+
+            <p>Seu código de verificação é:</p>
+
+            <h1>${otp}</h1>
+
+            <p>Utilize este código para continuar sua autenticação na plataforma.</p>
+
+            <p>Por segurança, não compartilhe este código com outras pessoas.</p>
+
+            <p>Se você não solicitou este código, ignore este e-mail.</p>
+
+            <p>Atenciosamente,<br>Equipe ColaboraEdu</p>
+          `,
         });
       },
     }),
+
     admin({
-  ac,
-  defaultRole: "user",
-  adminRoles: ["superadmin"],
-  roles: {
-    user: student,
-    admin: teacher,
-    superadmin: superadmin,
-  },
-}),
+      ac,
+      defaultRole: "user",
+      adminRoles: ["superadmin"],
+      roles: {
+        user: student,
+        admin: teacher,
+        superadmin: superadmin,
+      },
+    }),
   ],
 });

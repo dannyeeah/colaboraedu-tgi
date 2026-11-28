@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import TutorChat from "@/components/TutorChat";
 import { getStudentCourse } from "@/app/data/student/get-course";
 import { getIndividualCourse } from "@/app/data/course/get-course";
@@ -71,38 +71,10 @@ export default async function LessonPage({
 
   const courseId = cursoPublico.id;
 
-  const curso = await getStudentCourse(courseId);
+  // Verifica as permissões antes de carregar a aula.
 
-  if (!curso) {
-    notFound();
-  }
-
-  const aulas = curso.chapter.flatMap((capitulo) =>
-    capitulo.lessons.map((aula) => ({
-      ...aula,
-      capitulo: capitulo.title,
-    }))
-  );
-
-  const aulaAtual = aulas.find(
-    (aula) => aula.id === lessonId
-  );
-
-  if (!aulaAtual) {
-    notFound();
-  }
-
-  const [progresso, matricula, usuarioAtual, dadosCurso] =
+  const [matricula, usuarioAtual, dadosCurso] =
     await Promise.all([
-      prisma.lessonProgress.findUnique({
-        where: {
-          userId_lessonId: {
-            userId: session.user.id,
-            lessonId,
-          },
-        },
-      }),
-
       prisma.enrollment.findUnique({
         where: {
           userId_courseId: {
@@ -138,7 +110,14 @@ export default async function LessonPage({
     notFound();
   }
 
-  const aulaConcluida = progresso?.completed === true;
+  const perfilValido =
+    usuarioAtual.role === "user" ||
+    usuarioAtual.role === "admin" ||
+    usuarioAtual.role === "superadmin";
+
+  if (!perfilValido) {
+    notFound();
+  }
 
   const matriculaAtiva = matricula?.status === "Active";
 
@@ -149,28 +128,60 @@ export default async function LessonPage({
     usuarioAtual.role === "admin" &&
     dadosCurso.userId === usuarioAtual.id;
 
-  const perfilValido =
-    usuarioAtual.role === "user" ||
-    usuarioAtual.role === "admin" ||
-    usuarioAtual.role === "superadmin";
+  // Mantém a mesma política de acesso da API do tutor.
 
-  const podeConcluir =
-    perfilValido && matriculaAtiva;
+  if (dadosCurso.status !== "Published") {
+    notFound();
+  }
 
-  const podeAcessarForum =
-    perfilValido &&
-    (
-      isSuperAdmin ||
-      isProfessorDono ||
-      (
-        matriculaAtiva &&
-        dadosCurso.status === "Published"
-      )
-    );
+  const podeAcessarAula =
+    isSuperAdmin ||
+    isProfessorDono ||
+    matriculaAtiva;
 
-  const comentarios = podeAcessarForum
-    ? await getForumComments(lessonId)
-    : [];
+  if (!podeAcessarAula) {
+    redirect(`/courses/${slug}`);
+  }
+
+  // Carrega o conteúdo somente após a autorização.
+
+  const curso = await getStudentCourse(courseId);
+
+  if (!curso) {
+    notFound();
+  }
+
+  const aulas = curso.chapter.flatMap((capitulo) =>
+    capitulo.lessons.map((aula) => ({
+      ...aula,
+      capitulo: capitulo.title,
+    }))
+  );
+
+  const aulaAtual = aulas.find(
+    (aula) => aula.id === lessonId
+  );
+
+  if (!aulaAtual) {
+    notFound();
+  }
+
+  const [progresso, comentarios] = await Promise.all([
+    prisma.lessonProgress.findUnique({
+      where: {
+        userId_lessonId: {
+          userId: session.user.id,
+          lessonId,
+        },
+      },
+    }),
+
+    getForumComments(lessonId),
+  ]);
+
+  const aulaConcluida = progresso?.completed === true;
+
+  const podeConcluir = matriculaAtiva;
 
   const videoUrl = aulaAtual.videoKey
     ? aulaAtual.videoKey.startsWith("http")
@@ -179,7 +190,7 @@ export default async function LessonPage({
     : null;
 
   return (
-    <main className="min-h-screen bg-background p-6">
+    <main className="min-w-0 min-h-screen bg-background p-6">
       <div className="mx-auto max-w-6xl">
         <Link
           href="/"
@@ -244,24 +255,11 @@ export default async function LessonPage({
 
             {/* FÓRUM DE DISCUSSÃO */}
 
-            {podeAcessarForum ? (
-              <LessonForum
-                key={lessonId}
-                lessonId={lessonId}
-                initialComments={comentarios}
-              />
-            ) : (
-              <section className="mt-10 rounded-2xl border bg-card p-6 text-center">
-                <h2 className="text-xl font-semibold">
-                  Fórum de discussão
-                </h2>
-
-                <p className="mt-2 text-sm text-muted-foreground">
-                  O fórum está disponível para estudantes
-                  matriculados e responsáveis pelo curso.
-                </p>
-              </section>
-            )}
+            <LessonForum
+              key={lessonId}
+              lessonId={lessonId}
+              initialComments={comentarios}
+            />
           </section>
 
           <aside className="h-fit rounded-xl border p-5">

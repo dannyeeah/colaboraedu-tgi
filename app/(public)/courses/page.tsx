@@ -1,8 +1,7 @@
+
 import { getAllCourses } from "@/app/data/course/get-all-courses";
-import {
-  PublicCourseCard,
-  PublicCourseCardSkeleton,
-} from "../_components/PublicCourseCard";
+import { PublicCourseCardSkeleton } from "../_components/PublicCourseCard";
+import { CourseSearch } from "../_components/CourseSearch";
 import { Suspense } from "react";
 import { BookOpen } from "lucide-react";
 
@@ -50,27 +49,14 @@ async function RenderCourses() {
     );
   }
 
-  return (
-    <div className="space-y-4">
-      <p className="text-sm text-muted-foreground">
-        {courses.length}{" "}
-        {courses.length === 1
-          ? "curso disponível"
-          : "cursos disponíveis"}
-      </p>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {courses.map((course) => (
-          <PublicCourseCard key={course.id} data={course} />
-        ))}
-      </div>
-    </div>
-  );
+  return <CourseSearch courses={courses} />;
 }
 
 function LoadingSkeletonLayout() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      <div className="h-12 w-full max-w-xl animate-pulse rounded-xl bg-muted" />
+
       <div className="h-5 w-36 animate-pulse rounded bg-muted" />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

@@ -8,7 +8,7 @@ import {
   getCourseCategoryLabel,
   getCourseLevelLabel,
 } from "@/lib/course-labels";
-import { ArrowRight, Tag, TimerIcon } from "lucide-react";
+import { ArrowRight, Tag, TimerIcon, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -44,6 +44,18 @@ export function PublicCourseCard({ data }: iAppProps) {
         <p className="line-clamp-2 text-sm text-muted-foreground leading-tight mt-2">
           {data.smallDescription}
         </p>
+
+        {/* Autor do curso */}
+        <div className="mt-3 flex items-center gap-x-2">
+          <UserRound className="size-6 shrink-0 p-1 rounded-md text-primary bg-primary/10" />
+
+          <p className="text-sm text-muted-foreground">
+            Publicado por:{" "}
+            <span className="font-medium text-foreground">
+              {data.user?.name ?? "Autor não informado"}
+            </span>
+          </p>
+        </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
           <div className="flex items-center gap-x-2">
@@ -99,6 +111,12 @@ export function PublicCourseCardSkeleton() {
         <div className="mt-2 space-y-2">
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-4/5" />
+        </div>
+
+        {/* Carregamento do autor */}
+        <div className="mt-3 flex items-center gap-x-2">
+          <Skeleton className="size-6 rounded-md" />
+          <Skeleton className="h-4 w-40" />
         </div>
 
         <div className="mt-4 flex items-center gap-x-5">

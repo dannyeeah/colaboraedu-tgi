@@ -1,3 +1,4 @@
+
 import { getIndividualCourse } from "@/app/data/course/get-course";
 import Link from "next/link";
 import { RenderDescription } from "@/components/rich-text-editor/RenderDescription";
@@ -26,6 +27,7 @@ import {
   Play,
   ShapesIcon,
   BookOpen,
+  UserRound,
 } from "lucide-react";
 import Image from "next/image";
 
@@ -97,6 +99,23 @@ export default async function SlugPage({
           <p className="text-lg text-muted-foreground leading-relaxed">
             {course.smallDescription}
           </p>
+
+          {/* Autor do curso */}
+          <div className="flex items-center gap-3">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+              <UserRound className="size-5 text-primary" />
+            </div>
+
+            <div className="min-w-0">
+              <p className="text-xs text-muted-foreground">
+                Publicado por
+              </p>
+
+              <p className="break-words text-sm font-semibold text-foreground">
+                {course.user?.name ?? "Autor não informado"}
+              </p>
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-wrap gap-3">

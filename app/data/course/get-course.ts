@@ -3,11 +3,11 @@ import { notFound } from "next/navigation";
 
 export async function getIndividualCourse(slug: string) {
   const course = await prisma.course.findFirst({
-  where: {
-    slug,
-    status: "Published",
-  },
-  select: {
+    where: {
+      slug,
+      status: "Published",
+    },
+    select: {
       id: true,
       title: true,
       description: true,
@@ -16,6 +16,11 @@ export async function getIndividualCourse(slug: string) {
       level: true,
       category: true,
       smallDescription: true,
+      user: {
+        select: {
+          name: true,
+        },
+      },
       chapter: {
         select: {
           id: true,

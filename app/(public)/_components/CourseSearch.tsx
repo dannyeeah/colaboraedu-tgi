@@ -1,7 +1,7 @@
-
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Search, X, BookOpen } from "lucide-react";
 import type { PublicCourseType } from "@/app/data/course/get-all-courses";
 import { PublicCourseCard } from "./PublicCourseCard";
@@ -28,7 +28,14 @@ const categoryLabels: Record<string, string> = {
 };
 
 export function CourseSearch({ courses }: CourseSearchProps) {
-  const [search, setSearch] = useState("");
+  const searchParams = useSearchParams();
+  const query = searchParams.get("q") ?? "";
+
+  const [search, setSearch] = useState(query);
+
+  useEffect(() => {
+    setSearch(query);
+  }, [query]);
 
   const normalizedSearch = normalizeText(search);
 
@@ -39,11 +46,21 @@ export function CourseSearch({ courses }: CourseSearchProps) {
         course.smallDescription,
         course.category,
         categoryLabels[course.category] ?? course.category,
+        course.user?.name ?? "",
       ].join(" ")
     );
 
     return searchableText.includes(normalizedSearch);
   });
+
+  function clearSearch() {
+    setSearch("");
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete("q");
+
+    window.history.replaceState(null, "", url.toString());
+  }
 
   return (
     <div className="space-y-6">
@@ -53,8 +70,8 @@ export function CourseSearch({ courses }: CourseSearchProps) {
 
         <input
           type="search"
-          aria-label="Pesquisar cursos"
-          placeholder="Pesquisar cursos..."
+          aria-label="Pesquisar por curso, categoria ou autor"
+          placeholder="Pesquisar por curso, categoria ou autor..."
           value={search}
           onChange={(event) => setSearch(event.target.value)}
           className="h-12 w-full rounded-xl border bg-background pl-12 pr-12 text-sm text-foreground shadow-sm outline-none transition-all placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/20 [&::-webkit-search-cancel-button]:hidden"
@@ -63,7 +80,7 @@ export function CourseSearch({ courses }: CourseSearchProps) {
         {search && (
           <button
             type="button"
-            onClick={() => setSearch("")}
+            onClick={clearSearch}
             aria-label="Limpar pesquisa"
             className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
           >
@@ -108,7 +125,7 @@ export function CourseSearch({ courses }: CourseSearchProps) {
 
           <button
             type="button"
-            onClick={() => setSearch("")}
+            onClick={clearSearch}
             className="mt-5 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             Limpar pesquisa

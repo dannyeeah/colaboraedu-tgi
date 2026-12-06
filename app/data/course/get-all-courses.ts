@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 
 export async function getAllCourses() {
   await new Promise((resolver) => setTimeout(resolver, 2000));
+
   const data = await prisma.course.findMany({
     where: {
       status: "Published",
@@ -18,10 +19,17 @@ export async function getAllCourses() {
       level: true,
       duration: true,
       category: true,
+      user: {
+        select: {
+          name: true,
+        },
+      },
     },
   });
 
   return data;
 }
 
-export type PublicCourseType = Awaited<ReturnType<typeof getAllCourses>>[0];
+export type PublicCourseType = Awaited<
+  ReturnType<typeof getAllCourses>
+>[0];

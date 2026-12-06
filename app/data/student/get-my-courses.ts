@@ -1,4 +1,3 @@
-
 import "server-only";
 
 import { prisma } from "@/lib/db";
@@ -11,9 +10,20 @@ export async function getMyCourses() {
     where: {
       userId: session.user.id,
       status: "Active",
+      course: {
+        status: "Published",
+      },
     },
     include: {
-      course: true,
+      course: {
+        include: {
+          chapter: {
+            include: {
+              lessons: true,
+            },
+          },
+        },
+      },
     },
     orderBy: {
       createdAt: "desc",

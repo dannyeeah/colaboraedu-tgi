@@ -19,7 +19,8 @@ export default function CoursesPages() {
           </h1>
 
           <p className="text-sm text-muted-foreground">
-            Crie, edite e acompanhe os cursos disponíveis para gerenciamento.
+            Crie cursos, organize as aulas e adicione vídeos para compartilhar
+            seus conhecimentos.
           </p>
         </div>
 
@@ -30,7 +31,7 @@ export default function CoursesPages() {
           href="/admin/courses/create"
         >
           <PlusIcon className="size-4" />
-          Criar curso
+          Criar novo curso
         </Link>
       </div>
 
@@ -48,8 +49,8 @@ async function RenderCourses() {
     return (
       <EmptyState
         title="Nenhum curso encontrado"
-        description="Crie seu primeiro curso e comece a compartilhar conhecimento na plataforma."
-        buttonText="Criar curso"
+        description="Comece a ensinar: crie seu curso, organize as aulas e adicione vídeos."
+        buttonText="Criar meu primeiro curso"
         href="/admin/courses/create"
       />
     );

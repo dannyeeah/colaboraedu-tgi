@@ -1,10 +1,10 @@
 import "server-only";
 
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "./require-admin";
+import { requireCourseManager } from "./require-course-manager";
 
 export async function adminGetCourses() {
-  const session = await requireAdmin();
+  const session = await requireCourseManager();
 
   const isSuperAdmin = session.user.role === "superadmin";
 

@@ -89,6 +89,34 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="mb-12" aria-labelledby="creator-info-title">
+        <Card className="border-primary/20 bg-primary/5">
+          <CardContent className="flex flex-col items-start justify-between gap-5 pt-6 sm:flex-row sm:items-center">
+            <div className="space-y-2">
+              <CardTitle id="creator-info-title" className="text-2xl">
+                {session?.user.videoCreator
+                  ? "Seu perfil de criador está ativado"
+                  : "Compartilhe o que você sabe"}
+              </CardTitle>
+              <p className="max-w-3xl text-muted-foreground">
+                {session?.user.videoCreator
+                  ? "Você já pode criar cursos e vídeos. Acesse seu perfil para gerenciar suas informações."
+                  : "Você também pode criar cursos e vídeos no ColaboraEdu. Entre na sua conta, acesse seu perfil e habilite a opção de criação de cursos."}
+              </p>
+            </div>
+            <Link
+              className={buttonVariants({
+                variant: "outline",
+                className: "shrink-0",
+              })}
+              href={session ? "/profile" : "/login"}
+            >
+              {session ? "Acessar meu perfil" : "Entrar ou criar conta"}
+            </Link>
+          </CardContent>
+        </Card>
+      </section>
+
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-32">
         {features.map((feature, index) => {
           const card = (

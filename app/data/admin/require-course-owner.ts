@@ -1,10 +1,10 @@
 import "server-only";
 
 import { prisma } from "@/lib/db";
-import { requireAdmin } from "./require-admin";
+import { requireCourseManager } from "./require-course-manager";
 
 export async function requireCourseOwner(courseId: string) {
-  const session = await requireAdmin();
+  const session = await requireCourseManager();
 
   const course = await prisma.course.findUnique({
     where: {

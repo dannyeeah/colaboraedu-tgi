@@ -2,11 +2,30 @@ import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { prisma } from "./db";
 import { env } from "./env";
-import { admin, emailOTP } from "better-auth/plugins";
+import { admin } from "better-auth/plugins";
 import { resend } from "./resend";
 import { ac, student, teacher, superadmin } from "./permissions";
 
 export const auth = betterAuth({
+  trustedOrigins:
+    process.env.NODE_ENV === "development" ? ["http://localhost:3000"] : [],
+
+  user: {
+    additionalFields: {
+      bio: {
+        type: "string",
+        required: false,
+        input: true,
+      },
+      videoCreator: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        input: true,
+      },
+    },
+  },
+
   database: prismaAdapter(prisma, {
     provider: "postgresql",
   }),
@@ -22,34 +41,31 @@ export const auth = betterAuth({
     },
   },
 
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 7,
+    maxPasswordLength: 128,
+    sendResetPassword: async ({ user, url }) => {
+      const resetUrl = url.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+      const { error } = await resend.emails.send({
+        from: "ColaboraEdu <onboarding@resend.dev>",
+        to: [user.email],
+        subject: "ColaboraEdu - Redefinição de senha",
+        html: `
+          <h2>ColaboraEdu</h2>
+          <p>Recebemos uma solicitação para redefinir sua senha.</p>
+          <p><a href="${resetUrl}">Criar ou redefinir minha senha</a></p>
+          <p>Se você não solicitou esta alteração, ignore este e-mail.</p>
+        `,
+      });
+
+      if (error) {
+        throw new Error(`Não foi possível enviar o e-mail de redefinição: ${error.message}`);
+      }
+    },
+  },
+
   plugins: [
-    emailOTP({
-      async sendVerificationOTP({ email, otp }) {
-        await resend.emails.send({
-          from: "ColaboraEdu <onboarding@resend.dev>",
-          to: [email],
-          subject: "ColaboraEdu - Código de verificação",
-          html: `
-            <h2>ColaboraEdu</h2>
-
-            <p>Olá!</p>
-
-            <p>Seu código de verificação é:</p>
-
-            <h1>${otp}</h1>
-
-            <p>Utilize este código para continuar sua autenticação na plataforma.</p>
-
-            <p>Por segurança, não compartilhe este código com outras pessoas.</p>
-
-            <p>Se você não solicitou este código, ignore este e-mail.</p>
-
-            <p>Atenciosamente,<br>Equipe ColaboraEdu</p>
-          `,
-        });
-      },
-    }),
-
     admin({
       ac,
       defaultRole: "user",

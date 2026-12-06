@@ -10,6 +10,7 @@ import { getUserGamification } from "@/app/data/student/get-user-gamification";
 import { CertificatesPanel } from "./_components/certificates-panel";
 import { AchievementsPanel } from "./_components/achievements-panel";
 import { getUserAchievements } from "@/app/data/student/get-user-achievements";
+import { ArrowRight, Video } from "lucide-react";
 
 export default async function StudentPage() {
   const session = await requireStudent();
@@ -23,6 +24,10 @@ export default async function StudentPage() {
   ]);
 
   const nome = session.user.name || "Estudante";
+  const isVideoCreator =
+    session.user.videoCreator === true ||
+    session.user.role === "admin" ||
+    session.user.role === "superadmin";
 
   const coursesWithProgress = await Promise.all(
     enrollments.map(async (enrollment) => {      const [progress, nextLessonId] = await Promise.all([
@@ -89,6 +94,35 @@ export default async function StudentPage() {
           Explorar Cursos
         </Link>
       </div>
+
+      <section className="mb-8 flex flex-col gap-4 rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex items-start gap-4">
+          <div className="rounded-xl bg-primary/10 p-3 text-primary">
+            <Video className="size-6" />
+          </div>
+          <div>
+            <h2 className="font-semibold">
+              {isVideoCreator
+                ? "Compartilhe o que você sabe"
+                : "Quer criar seus próprios cursos e vídeos?"}
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {isVideoCreator
+                ? "Crie um curso, organize as aulas e adicione seus vídeos."
+                : "Ative o modo criador no seu perfil para começar a ensinar."}
+            </p>
+          </div>
+        </div>
+        <Link
+          href={
+            isVideoCreator ? "/admin/courses/create" : "/profile"
+          }
+          className="colabora-button shrink-0"
+        >
+          {isVideoCreator ? "Criar curso" : "Ativar no meu perfil"}
+          <ArrowRight className="size-4" />
+        </Link>
+      </section>
 
       {/* Banner de boas-vindas */}
       <section className="colabora-gradient relative overflow-hidden rounded-3xl p-8 shadow-lg">

@@ -24,6 +24,8 @@ import {
   HomeIcon,
   LayoutDashboard,
   Tv2,
+  UserRound,
+  PlusCircle,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -31,6 +33,8 @@ export function NavUser() {
   const { isMobile } = useSidebar();
   const { data: session, isPending } = authClient.useSession();
   const handleSignOut = useSignOut();
+  const isVideoCreatorOnly =
+    session?.user.role === "user" && session.user.videoCreator;
 
   if (isPending) {
     return null;
@@ -109,23 +113,39 @@ export function NavUser() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem asChild>
+                <Link href="/profile">
+                  <UserRound />
+                  Meu Perfil
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
                 <Link href="/">
                   <HomeIcon />
                   Homepage
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/admin">
-                  <LayoutDashboard />
-                  Dashboard
-                </Link>
-              </DropdownMenuItem>
+              {!isVideoCreatorOnly && (
+                <DropdownMenuItem asChild>
+                  <Link href="/admin">
+                    <LayoutDashboard />
+                    Dashboard
+                  </Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem asChild>
                 <Link href="/admin/courses">
                   <Tv2 />
-                  Courses
+                  {isVideoCreatorOnly ? "Minha área de criação" : "Cursos"}
                 </Link>
               </DropdownMenuItem>
+              {isVideoCreatorOnly && (
+                <DropdownMenuItem asChild>
+                  <Link href="/admin/courses/create">
+                    <PlusCircle />
+                    Criar curso
+                  </Link>
+                </DropdownMenuItem>
+              )}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut}>

@@ -21,6 +21,9 @@ import {
   HomeIcon,
   LayoutDashboardIcon,
   LogOutIcon,
+  UserRoundIcon,
+  VideoIcon,
+  PlusCircleIcon,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -41,6 +44,7 @@ export function UserDropdown({
   const isAdmin =
   session?.user?.role === "admin" ||
   session?.user?.role === "superadmin";
+  const isVideoCreator = session?.user.videoCreator === true;
 
   return (
     <DropdownMenu>
@@ -78,6 +82,13 @@ export function UserDropdown({
 
         <DropdownMenuGroup>
           <DropdownMenuItem asChild>
+            <Link href="/profile">
+              <UserRoundIcon size={16} />
+              <span>Meu Perfil</span>
+            </Link>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem asChild>
             <Link href="/">
               <HomeIcon size={16} />
               <span>Início</span>
@@ -90,6 +101,24 @@ export function UserDropdown({
               <span>Explorar Cursos</span>
             </Link>
           </DropdownMenuItem>
+
+          {isVideoCreator && (
+            <DropdownMenuItem asChild>
+              <Link href="/admin/courses">
+                <VideoIcon size={16} />
+                <span>Área do Criador</span>
+              </Link>
+            </DropdownMenuItem>
+          )}
+
+          {isVideoCreator && (
+            <DropdownMenuItem asChild>
+              <Link href="/admin/courses/create">
+                <PlusCircleIcon size={16} />
+                <span>Criar curso</span>
+              </Link>
+            </DropdownMenuItem>
+          )}
 
           {session && (
             <DropdownMenuItem asChild>

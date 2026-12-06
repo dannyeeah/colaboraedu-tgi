@@ -42,6 +42,52 @@ export const lessonSchema = z.object({
   videoKey: z.string().optional(),
 });
 
+export const passwordSchema = z
+  .string()
+  .min(7, "A senha deve ter mais de 6 caracteres.")
+  .max(128, "A senha deve ter no máximo 128 caracteres.");
+
+export const passwordWithConfirmationSchema = z
+  .object({
+    password: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "A confirmação deve ser igual à senha informada.",
+    path: ["confirmPassword"],
+  });
+
+export const passwordCredentialsSchema = z
+  .object({
+    password: passwordSchema,
+    confirmPassword: z.string().optional(),
+  })
+  .refine(
+    (data) =>
+      data.confirmPassword === undefined ||
+      data.password === data.confirmPassword,
+    {
+      message: "A confirmação deve ser igual à senha informada.",
+      path: ["confirmPassword"],
+    }
+  );
+
+export const profileSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "O nome deve ter pelo menos 2 caracteres.")
+    .max(80, "O nome deve ter no máximo 80 caracteres."),
+  bio: z
+    .string()
+    .trim()
+    .max(300, "A descrição deve ter no máximo 300 caracteres."),
+  videoCreator: z.boolean(),
+});
+
 export type CourseSchemaType = z.infer<typeof courseSchema>;
 export type ChapterSchemaType = z.infer<typeof chapterSchema>;
 export type LessonSchemaType = z.infer<typeof lessonSchema>;
+export type PasswordCredentialsSchemaType = z.infer<
+  typeof passwordCredentialsSchema
+>;

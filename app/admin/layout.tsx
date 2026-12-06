@@ -5,17 +5,19 @@ import {
   SidebarProvider,
 } from "@/components/ui/sidebar";
 import { ReactNode } from "react";
-import { requireAdmin } from "@/app/data/admin/require-admin";
+import { requireCourseManager } from "@/app/data/admin/require-course-manager";
 
 export default async function AdminLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const session = await requireAdmin();
+  const session = await requireCourseManager();
 
   const isSuperAdmin =
     session.user.role === "superadmin";
+  const isVideoCreatorOnly =
+    session.user.role === "user" && session.user.videoCreator;
 
   return (
     <SidebarProvider
@@ -29,6 +31,7 @@ export default async function AdminLayout({
       <AppSidebar
         variant="inset"
         isSuperAdmin={isSuperAdmin}
+        isVideoCreatorOnly={isVideoCreatorOnly}
       />
 
       <SidebarInset>

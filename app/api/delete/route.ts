@@ -1,4 +1,4 @@
-import { requireAdmin } from "@/app/data/admin/require-admin";
+import { requireCourseManager } from "@/app/data/admin/require-course-manager";
 import { prisma } from "@/lib/db";
 import { NextResponse } from "next/server";
 import { UTApi } from "uploadthing/server";
@@ -11,7 +11,7 @@ const deleteSchema = z.object({
 });
 
 export async function DELETE(request: Request) {
-  const session = await requireAdmin();
+  const session = await requireCourseManager();
 
   try {
     const body = await request.json();

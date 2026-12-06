@@ -31,11 +31,15 @@ export function Navbar() {
   const isAdmin =
     session?.user?.role === "admin" ||
     session?.user?.role === "superadmin";
+  const isVideoCreator = session?.user?.videoCreator === true;
 
   const links = [
     ...navigationItems,
     ...(!isPending && session
       ? [{ name: "Meus Cursos", href: "/student" }]
+      : []),
+    ...(!isPending && isVideoCreator
+      ? [{ name: "Área do Criador", href: "/admin/courses" }]
       : []),
     ...(!isPending && isAdmin
       ? [{ name: "Painel Administrativo", href: "/admin" }]

@@ -1,23 +1,26 @@
 
 import "server-only";
-
+import { activeUserFilter } from "@/lib/user-suspension";
 import { prisma } from "@/lib/db";
 import { requireStudent } from "./require-student";
 
 export async function getCourseProgress(courseId: string) {
   const session = await requireStudent();
 
-  const enrollment = await prisma.enrollment.findUnique({
-    where: {
-      userId_courseId: {
-        userId: session.user.id,
-        courseId,
-      },
+  const enrollment = await prisma.enrollment.findFirst({
+  where: {
+    userId: session.user.id,
+    courseId,
+    status: "Active",
+    course: {
+      status: "Published",
+      user: activeUserFilter(),
     },
-    select: {
-      status: true,
-    },
-  });
+  },
+  select: {
+    status: true,
+  },
+});
 
   if (enrollment?.status !== "Active") {
     return {

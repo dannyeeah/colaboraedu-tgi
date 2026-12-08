@@ -32,10 +32,20 @@ export const ourFileRouter = {
         select: {
           id: true,
           banned: true,
+          banExpires: true,
         },
       });
 
-      if (!user || user.banned) {
+      if (
+  !user ||
+  (
+    user.banned === true &&
+    (
+      user.banExpires === null ||
+      user.banExpires.getTime() > Date.now()
+    )
+  )
+) {
         throw new UploadThingError("Usuário sem permissão de acesso.");
       }
 
@@ -94,11 +104,21 @@ export const ourFileRouter = {
           id: true,
           role: true,
           banned: true,
+          banExpires: true,
           videoCreator: true,
         },
       });
 
-      if (!user || user.banned) {
+      if (
+  !user ||
+  (
+    user.banned === true &&
+    (
+      user.banExpires === null ||
+      user.banExpires.getTime() > Date.now()
+    )
+  )
+) {
         throw new UploadThingError(
           "Usuário sem permissão de acesso."
         );

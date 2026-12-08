@@ -1,7 +1,9 @@
+
 import "server-only";
 
 import { prisma } from "@/lib/db";
 import { requireStudent } from "./require-student";
+import { activeUserFilter } from "@/lib/user-suspension";
 
 export async function getMyCourses() {
   const session = await requireStudent();
@@ -12,6 +14,7 @@ export async function getMyCourses() {
       status: "Active",
       course: {
         status: "Published",
+        user: activeUserFilter(),
       },
     },
     include: {

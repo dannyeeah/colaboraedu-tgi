@@ -1,27 +1,21 @@
 
 import "server-only";
 
-import { auth } from "@/lib/auth";
-import { headers } from "next/headers";
+import { requireUser } from "@/app/data/user/require-user";
 import { redirect } from "next/navigation";
 
 export async function requireStudent() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await requireUser();
 
-  if (!session) {
+  // Estudantes, professores e superadministradores
+  // podem acessar os recursos estudantis.
+  if (
+    session.user.role !== "user" &&
+    session.user.role !== "admin" &&
+    session.user.role !== "superadmin"
+  ) {
     redirect("/login");
   }
-
-  // Estudantes e administradores podem acessar os cursos.
-  if (
-  session.user.role !== "user" &&
-  session.user.role !== "admin" &&
-  session.user.role !== "superadmin"
-) {
-  redirect("/login");
-}
 
   return session;
 }

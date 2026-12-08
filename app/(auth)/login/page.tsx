@@ -1,15 +1,13 @@
-import { auth } from "@/lib/auth";
+
 import { LoginForm } from "./_components/LoginForm";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { getActiveSession } from "@/lib/get-active-session";
 
 export default async function LoginPage() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getActiveSession();
 
   if (session) {
-    return redirect("/");
+    redirect("/");
   }
 
   return <LoginForm />;

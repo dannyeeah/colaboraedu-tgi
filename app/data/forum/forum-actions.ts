@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/db";
 import { requireForumAccess } from "@/lib/forum-access";
 import { revalidatePath } from "next/cache";
+import { activeUserFilter } from "@/lib/user-suspension";
 
 function refreshForum(courseSlug: string, lessonId: string) {
   revalidatePath(
@@ -145,14 +146,7 @@ export async function createForumComment({
         id: {
           in: uniqueMentionIds,
         },
-        OR: [
-          {
-            banned: false,
-          },
-          {
-            banned: null,
-          },
-        ],
+        ...activeUserFilter(),
         AND: [
           {
             OR: [
@@ -373,14 +367,7 @@ export async function searchForumUsers(
         mode: "insensitive",
       },
 
-      OR: [
-        {
-          banned: false,
-        },
-        {
-          banned: null,
-        },
-      ],
+      ...activeUserFilter(),
 
       AND: [
         {

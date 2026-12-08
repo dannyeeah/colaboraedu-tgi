@@ -100,22 +100,45 @@ export default async function SlugPage({
             {course.smallDescription}
           </p>
 
-          {/* Autor do curso */}
-          <div className="flex items-center gap-3">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-              <UserRound className="size-5 text-primary" />
-            </div>
 
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground">
-                Publicado por
-              </p>
+{/* Autor do curso */}
+<div className="flex items-center gap-3">
+  {course.user ? (
+    <Link
+      href={`/profile/${encodeURIComponent(course.user.id)}`}
+      title={`Ver perfil de ${course.user.name}`}
+      aria-label={`Ver perfil de ${course.user.name}`}
+      className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10 transition hover:ring-2 hover:ring-primary hover:ring-offset-2"
+    >
+      <UserRound className="size-5 text-primary" />
+    </Link>
+  ) : (
+    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+      <UserRound className="size-5 text-primary" />
+    </div>
+  )}
 
-              <p className="break-words text-sm font-semibold text-foreground">
-                {course.user?.name ?? "Autor não informado"}
-              </p>
-            </div>
-          </div>
+  <div className="min-w-0">
+    <p className="text-xs text-muted-foreground">
+      Publicado por
+    </p>
+
+    {course.user ? (
+      <Link
+        href={`/profile/${encodeURIComponent(course.user.id)}`}
+        title={`Ver perfil de ${course.user.name}`}
+        className="break-words text-sm font-semibold text-primary transition-colors hover:underline"
+      >
+        {course.user.name}
+      </Link>
+    ) : (
+      <p className="text-sm font-semibold text-foreground">
+        Autor não informado
+      </p>
+    )}
+  </div>
+</div>
+
         </div>
 
         <div className="flex flex-wrap gap-3">

@@ -1,3 +1,4 @@
+
 import { PublicCourseType } from "@/app/data/course/get-all-courses";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -51,9 +52,18 @@ export function PublicCourseCard({ data }: iAppProps) {
 
           <p className="text-sm text-muted-foreground">
             Publicado por:{" "}
-            <span className="font-medium text-foreground">
-              {data.user?.name ?? "Autor não informado"}
-            </span>
+            {data.user ? (
+              <Link
+                href={`/profile/${encodeURIComponent(data.user.id)}`}
+                className="font-medium text-primary hover:underline transition-colors"
+              >
+                {data.user.name}
+              </Link>
+            ) : (
+              <span className="font-medium text-foreground">
+                Autor não informado
+              </span>
+            )}
           </p>
         </div>
 

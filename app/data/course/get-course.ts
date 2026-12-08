@@ -1,3 +1,4 @@
+
 import { prisma } from "@/lib/db";
 import { notFound } from "next/navigation";
 
@@ -6,6 +7,18 @@ export async function getIndividualCourse(slug: string) {
     where: {
       slug,
       status: "Published",
+      user: {
+        OR: [
+          { banned: false },
+          { banned: null },
+          {
+            banned: true,
+            banExpires: {
+              lte: new Date(),
+            },
+          },
+        ],
+      },
     },
     select: {
       id: true,
@@ -18,6 +31,7 @@ export async function getIndividualCourse(slug: string) {
       smallDescription: true,
       user: {
         select: {
+          id: true,
           name: true,
         },
       },

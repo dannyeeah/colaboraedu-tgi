@@ -3,7 +3,7 @@ import { streamText } from "ai";
 import { buscarCursoTutor } from "@/lib/tutor-aulas";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-
+import { activeUserFilter } from "@/lib/user-suspension";
 const MAX_PERGUNTA = 2000;
 const MAX_HISTORICO = 20;
 const MAX_MENSAGEM = 4000;
@@ -114,18 +114,28 @@ export async function POST(req: Request) {
         id: session.user.id,
       },
       select: {
-        id: true,
-        role: true,
-        banned: true,
-      },
+  id: true,
+  role: true,
+  banned: true,
+  banExpires: true,
+},
     });
 
-    if (!usuario || usuario.banned) {
-      return Response.json(
-        { erro: "Você não possui permissão de acesso." },
-        { status: 403 },
-      );
-    }
+    if (
+  !usuario ||
+  (
+    usuario.banned === true &&
+    (
+      usuario.banExpires === null ||
+      usuario.banExpires.getTime() > Date.now()
+    )
+  )
+) {
+  return Response.json(
+    { erro: "Você não possui permissão de acesso." },
+    { status: 403 },
+  );
+}
 
     const perfilValido =
       usuario.role === "user" ||
@@ -276,10 +286,11 @@ export async function POST(req: Request) {
     }
 
     // Verifica a autorização para acessar o curso.
-
-    const dadosCurso = await prisma.course.findUnique({
+    const dadosCurso = await prisma.course.findFirst({
       where: {
         id: cursoId,
+        status: "Published",
+        user: activeUserFilter(),
       },
       select: {
         id: true,
@@ -288,22 +299,16 @@ export async function POST(req: Request) {
       },
     });
 
-    if (
-      !dadosCurso ||
-      dadosCurso.status !== "Published"
-    ) {
+    if (!dadosCurso || dadosCurso.status !== "Published") {
       return Response.json(
         { erro: "Curso indisponível." },
         { status: 404 },
       );
     }
 
-    const isSuperAdmin =
-      usuario.role === "superadmin";
-
+    const isSuperAdmin = usuario.role === "superadmin";
     const isProfessorDono =
-      usuario.role === "admin" &&
-      dadosCurso.userId === usuario.id;
+      usuario.role === "admin" && dadosCurso.userId === usuario.id;
 
     if (!isSuperAdmin && !isProfessorDono) {
       const matricula = await prisma.enrollment.findUnique({
@@ -313,16 +318,12 @@ export async function POST(req: Request) {
             courseId: cursoId,
           },
         },
-        select: {
-          status: true,
-        },
+        select: { status: true },
       });
 
       if (matricula?.status !== "Active") {
         return Response.json(
-          {
-            erro: "Você precisa estar matriculado neste curso para utilizar o tutor.",
-          },
+          { erro: "Você precisa estar matriculado neste curso para utilizar o tutor." },
           { status: 403 },
         );
       }

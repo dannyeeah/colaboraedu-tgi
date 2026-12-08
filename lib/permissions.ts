@@ -1,7 +1,7 @@
 import { createAccessControl } from "better-auth/plugins/access";
+
 import {
   defaultStatements,
-  adminAc,
   userAc,
 } from "better-auth/plugins/admin/access";
 
@@ -21,5 +21,6 @@ export const teacher = ac.newRole({
 
 // Superadministrador
 export const superadmin = ac.newRole({
-  ...adminAc.statements,
+  user: ["list"],
+  session: ["list", "revoke"],
 });

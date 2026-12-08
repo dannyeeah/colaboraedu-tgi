@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   MessageCircle,
@@ -397,23 +397,36 @@ function CommentItem({
       }
     >
       <div className="flex gap-3 py-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-purple-100 font-semibold text-purple-700">
-          {comment.user.image ? (
-            <img
-              src={comment.user.image}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            getInitials(comment.user.name)
-          )}
-        </div>
+
+<Link
+  href={`/profile/${encodeURIComponent(comment.user.id)}`}
+  title={`Ver perfil de ${comment.user.name}`}
+  aria-label={`Ver perfil de ${comment.user.name}`}
+  className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-purple-100 font-semibold text-purple-700 transition hover:ring-2 hover:ring-purple-500 hover:ring-offset-2"
+>
+  {comment.user.image ? (
+    <img
+      src={comment.user.image}
+      alt=""
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    getInitials(comment.user.name)
+  )}
+</Link>
+
 
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold">
-              {comment.user.name}
-            </span>
+
+<Link
+  href={`/profile/${encodeURIComponent(comment.user.id)}`}
+  title={`Ver perfil de ${comment.user.name}`}
+  className="text-sm font-semibold transition-colors hover:text-purple-600 hover:underline dark:hover:text-purple-400"
+>
+  {comment.user.name}
+</Link>
+
 
             <span
               className={`rounded-full px-2 py-1 text-[10px] font-medium ${getRoleColor(

@@ -1,13 +1,14 @@
 
 import "server-only";
 import { prisma } from "@/lib/db";
-
+import { activeUserFilter } from "@/lib/user-suspension";
 export async function getStudentCourse(courseId: string) {
   const curso = await prisma.course.findFirst({
     where: {
-      id: courseId,
-      status: "Published",
-    },
+  id: courseId,
+  status: "Published",
+  user: activeUserFilter(),
+},
     select: {
       id: true,
       title: true,

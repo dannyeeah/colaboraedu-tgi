@@ -1,7 +1,9 @@
+
 import "server-only";
 
 import { prisma } from "@/lib/db";
 import { requireStudent } from "@/app/data/student/require-student";
+import { isUserSuspended } from "@/lib/user-suspension";
 
 export async function requireForumAccess(lessonId: string) {
   const session = await requireStudent();
@@ -14,10 +16,11 @@ export async function requireForumAccess(lessonId: string) {
       id: true,
       role: true,
       banned: true,
+      banExpires: true,
     },
   });
 
-  if (!user || user.banned) {
+  if (!user || isUserSuspended(user)) {
     throw new Error("Usuário sem permissão de acesso.");
   }
 
@@ -43,6 +46,12 @@ export async function requireForumAccess(lessonId: string) {
               userId: true,
               slug: true,
               status: true,
+              user: {
+                select: {
+                  banned: true,
+                  banExpires: true,
+                },
+              },
             },
           },
         },
@@ -55,6 +64,10 @@ export async function requireForumAccess(lessonId: string) {
   }
 
   const course = lesson.Chapter.Course;
+
+  if (isUserSuspended(course.user)) {
+    throw new Error("Este curso não está disponível.");
+  }
 
   const isSuperAdmin = user.role === "superadmin";
 

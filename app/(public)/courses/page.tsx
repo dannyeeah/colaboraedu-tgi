@@ -4,7 +4,7 @@ import { PublicCourseCardSkeleton } from "../_components/PublicCourseCard";
 import { CourseSearch } from "../_components/CourseSearch";
 import { Suspense } from "react";
 import { BookOpen } from "lucide-react";
-
+export const dynamic = "force-dynamic";
 export default function PublicCoursesRoute() {
   return (
     <div className="mt-5 space-y-8 pb-10">

@@ -38,6 +38,10 @@ model User {
   banReason        String?
   banExpires       DateTime?
 
+  reportsSent     Report[] @relation("ReportsSent")
+  reportsReceived Report[] @relation("ReportsReceived")
+  reportsReviewed Report[] @relation("ReportsReviewed")
+
   @@unique([email])
   @@map("user")
 }
@@ -125,6 +129,7 @@ model Course {
   certificates     Certificate[]
   chapter          Chapter[]
   enrollments      Enrollment[]
+  reports          Report[]
 
   @@index([userId])
   @@map("courses")
@@ -325,4 +330,50 @@ model Certificate {
 
   @@unique([userId, courseId])
   @@index([courseId])
+}
+
+model Report {
+  id             String  @id @default(cuid())
+  reporterId     String?
+  reportedUserId String?
+  courseId       String?
+  reviewedById   String?
+
+  reason      ReportReason
+  description String
+  status      ReportStatus @default(Pending)
+  adminNotes  String?
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  reviewedAt DateTime?
+
+  reporter     User?   @relation("ReportsSent", fields: [reporterId], references: [id], onDelete: SetNull)
+  reportedUser User?   @relation("ReportsReceived", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  reviewedBy   User?   @relation("ReportsReviewed", fields: [reviewedById], references: [id], onDelete: SetNull)
+  course       Course? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+
+  @@index([reporterId])
+  @@index([reportedUserId])
+  @@index([reviewedById])
+  @@index([courseId])
+  @@index([status, createdAt])
+  @@map("reports")
+}
+
+enum ReportReason {
+  InappropriateContent
+  Harassment
+  Discrimination
+  Spam
+  CopyrightViolation
+  Fraud
+  Other
+}
+
+enum ReportStatus {
+  Pending
+  UnderReview
+  Resolved
+  Rejected
 }

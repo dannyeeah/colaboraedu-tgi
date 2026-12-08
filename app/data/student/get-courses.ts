@@ -1,12 +1,13 @@
 import "server-only";
 import { prisma } from "@/lib/db";
-
+import { activeUserFilter } from "@/lib/user-suspension";
 
 export async function getStudentCourses() {
   return prisma.course.findMany({
     where: {
-      status: "Published",
-    },
+  status: "Published",
+  user: activeUserFilter(),
+},
     select: {
       id: true,
       title: true,

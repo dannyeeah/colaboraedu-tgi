@@ -1,5 +1,5 @@
 import "server-only";
-
+import { activeUserFilter } from "@/lib/user-suspension";
 import { prisma } from "@/lib/db";
 
 export async function issueCertificate(
@@ -14,22 +14,29 @@ export async function issueCertificate(
         id: userId,
       },
       select: {
-        id: true,
-        name: true,
-        role: true,
-        banned: true,
-      },
+  id: true,
+  name: true,
+  role: true,
+  banned: true,
+  banExpires: true,
+},
     });
 
     if (
-      !usuario ||
-      usuario.banned ||
-      !["user", "admin", "superadmin"].includes(
-        usuario.role ?? "",
-      )
-    ) {
-      throw new Error("Usuário sem permissão.");
-    }
+  !usuario ||
+  (
+    usuario.banned === true &&
+    (
+      usuario.banExpires === null ||
+      usuario.banExpires.getTime() > Date.now()
+    )
+  ) ||
+  !["user", "admin", "superadmin"].includes(
+    usuario.role ?? "",
+  )
+) {
+  throw new Error("Usuário sem permissão.");
+}
 
     // Retorna o certificado caso já tenha sido emitido.
 
@@ -69,10 +76,12 @@ export async function issueCertificate(
 
     // Consulta o curso e suas aulas.
 
-    const curso = await tx.course.findUnique({
-      where: {
-        id: courseId,
-      },
+    const curso = await tx.course.findFirst({
+  where: {
+    id: courseId,
+    status: "Published",
+    user: activeUserFilter(),
+  },
       select: {
         id: true,
         title: true,

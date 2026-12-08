@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireSuperAdmin } from "./require-superadmin";
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
+import { isUserSuspended } from "@/lib/user-suspension";
 
 export async function setUserRole(userId: string) {
   const session = await requireSuperAdmin();
@@ -26,6 +27,7 @@ export async function setUserRole(userId: string) {
     select: {
       id: true,
       role: true,
+      banExpires: true,
       banned: true,
     },
   });
@@ -40,7 +42,7 @@ export async function setUserRole(userId: string) {
     );
   }
 
-  if (targetUser.banned) {
+  if (isUserSuspended(targetUser)) {
     throw new Error(
       "Não é possível promover um usuário banido."
     );
@@ -52,13 +54,23 @@ export async function setUserRole(userId: string) {
     );
   }
 
-  await auth.api.setRole({
-    body: {
-      userId: targetUser.id,
-      role: "admin",
-    },
-    headers: await headers(),
-  });
+  const updated = await prisma.user.updateMany({
+  where: {
+    id: targetUser.id,
+    role: "user",
+    banned: targetUser.banned,
+    banExpires: targetUser.banExpires,
+  },
+  data: {
+    role: "admin",
+  },
+});
+
+if (updated.count !== 1) {
+  throw new Error(
+    "Não foi possível promover o usuário."
+  );
+}
 
   revalidatePath("/admin/users");
 }

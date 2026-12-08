@@ -1,6 +1,6 @@
 
 "use server";
-
+import { activeUserFilter } from "@/lib/user-suspension";
 import { prisma } from "@/lib/db";
 import { requireStudent } from "./require-student";
 import { revalidatePath } from "next/cache";
@@ -14,9 +14,10 @@ export async function enrollCourse(courseId: string) {
 
   const course = await prisma.course.findFirst({
     where: {
-      id: courseId,
-      status: "Published",
-    },
+  id: courseId,
+  status: "Published",
+  user: activeUserFilter(),
+},
     select: {
       id: true,
       slug: true,

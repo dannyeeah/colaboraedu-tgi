@@ -1,47 +1,24 @@
+
 import "server-only";
 
-import { auth } from "@/lib/auth";
-import { prisma } from "@/lib/db";
-import { headers } from "next/headers";
+import { requireUser } from "@/app/data/user/require-user";
 import { redirect } from "next/navigation";
 
 export async function requireCourseManager() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
-  if (!session) {
-    redirect("/login");
-  }
-
-  const user = await prisma.user.findUnique({
-    where: {
-      id: session.user.id,
-    },
-    select: {
-      role: true,
-      banned: true,
-      videoCreator: true,
-    },
-  });
-
-  if (!user || user.banned) {
-    redirect("/login");
-  }
+  const session = await requireUser();
 
   const isAdmin =
-    user.role === "admin" || user.role === "superadmin";
+    session.user.role === "admin" ||
+    session.user.role === "superadmin";
 
-  if (!isAdmin && !user.videoCreator) {
+  const isVideoCreator =
+    session.user.videoCreator === true;
+
+  // Permitir somente administradores,
+  // professores e criadores de conteúdo
+  if (!isAdmin && !isVideoCreator) {
     redirect("/not-admin");
   }
 
-  return {
-    ...session,
-    user: {
-      ...session.user,
-      role: user.role,
-      videoCreator: user.videoCreator,
-    },
-  };
+  return session;
 }

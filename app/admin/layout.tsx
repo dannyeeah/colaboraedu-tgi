@@ -1,11 +1,14 @@
 import { AppSidebar } from "@/components/sidebar/app-sidebar";
 import { SiteHeader } from "@/components/sidebar/site-header";
+
 import {
   SidebarInset,
   SidebarProvider,
 } from "@/components/ui/sidebar";
+
 import { ReactNode } from "react";
 import { requireCourseManager } from "@/app/data/admin/require-course-manager";
+import { prisma } from "@/lib/db";
 
 export default async function AdminLayout({
   children,
@@ -16,8 +19,18 @@ export default async function AdminLayout({
 
   const isSuperAdmin =
     session.user.role === "superadmin";
+
   const isVideoCreatorOnly =
-    session.user.role === "user" && session.user.videoCreator;
+    session.user.role === "user" &&
+    session.user.videoCreator === true;
+
+  const pendingReportsCount = isSuperAdmin
+    ? await prisma.report.count({
+        where: {
+          status: "Pending",
+        },
+      })
+    : 0;
 
   return (
     <SidebarProvider
@@ -32,6 +45,7 @@ export default async function AdminLayout({
         variant="inset"
         isSuperAdmin={isSuperAdmin}
         isVideoCreatorOnly={isVideoCreatorOnly}
+        pendingReportsCount={pendingReportsCount}
       />
 
       <SidebarInset>

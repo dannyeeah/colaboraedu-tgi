@@ -89,10 +89,11 @@ export default async function LessonPage({
           id: session.user.id,
         },
         select: {
-          id: true,
-          role: true,
-          banned: true,
-        },
+  id: true,
+  role: true,
+  banned: true,
+  banExpires: true,
+},
       }),
 
       prisma.course.findUnique({
@@ -106,9 +107,19 @@ export default async function LessonPage({
       }),
     ]);
 
-  if (!usuarioAtual || usuarioAtual.banned || !dadosCurso) {
-    notFound();
-  }
+  if (
+  !usuarioAtual ||
+  (
+    usuarioAtual.banned === true &&
+    (
+      usuarioAtual.banExpires === null ||
+      usuarioAtual.banExpires.getTime() > Date.now()
+    )
+  ) ||
+  !dadosCurso
+) {
+  notFound();
+}
 
   const perfilValido =
     usuarioAtual.role === "user" ||

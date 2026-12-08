@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -23,6 +24,7 @@ import {
   GraduationCapIcon,
   PlusCircleIcon,
   VideoIcon,
+  FlagIcon,
 } from "lucide-react";
 
 import Link from "next/link";
@@ -30,11 +32,13 @@ import Link from "next/link";
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   isSuperAdmin?: boolean;
   isVideoCreatorOnly?: boolean;
+  pendingReportsCount?: number;
 };
 
 export function AppSidebar({
   isSuperAdmin = false,
   isVideoCreatorOnly = false,
+  pendingReportsCount = 0,
   ...props
 }: AppSidebarProps) {
   const navMain = isVideoCreatorOnly
@@ -61,38 +65,44 @@ export function AppSidebar({
         },
       ]
     : [
-          {
-            title: "Visão Geral",
-            url: "/admin",
-            icon: <LayoutDashboardIcon />,
-          },
-          {
-            title: "Gerenciar Cursos",
-            url: "/admin/courses",
-            icon: <BookOpenIcon />,
-          },
+        {
+          title: "Visão Geral",
+          url: "/admin",
+          icon: <LayoutDashboardIcon />,
+        },
+        {
+          title: "Gerenciar Cursos",
+          url: "/admin/courses",
+          icon: <BookOpenIcon />,
+        },
 
-          ...(isSuperAdmin
-            ? [
-                {
-                  title: "Gerenciar Usuários",
-                  url: "/admin/users",
-                  icon: <UsersIcon />,
-                },
-              ]
-            : []),
+        ...(isSuperAdmin
+          ? [
+              {
+                title: "Gerenciar Usuários",
+                url: "/admin/users",
+                icon: <UsersIcon />,
+              },
+              {
+                title: "Denúncias",
+                url: "/admin/reports",
+                icon: <FlagIcon />,
+                badge: pendingReportsCount,
+              },
+            ]
+          : []),
 
-          {
-            title: "Meus Cursos",
-            url: "/student",
-            icon: <GraduationCapIcon />,
-          },
-          {
-            title: "Voltar ao ColaboraEdu",
-            url: "/",
-            icon: <HomeIcon />,
-          },
-        ];
+        {
+          title: "Meus Cursos",
+          url: "/student",
+          icon: <GraduationCapIcon />,
+        },
+        {
+          title: "Voltar ao ColaboraEdu",
+          url: "/",
+          icon: <HomeIcon />,
+        },
+      ];
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>

@@ -1,3 +1,4 @@
+
 import { prisma } from "@/lib/db";
 
 export async function getAllCourses() {
@@ -6,6 +7,18 @@ export async function getAllCourses() {
   const data = await prisma.course.findMany({
     where: {
       status: "Published",
+      user: {
+        OR: [
+          { banned: false },
+          { banned: null },
+          {
+            banned: true,
+            banExpires: {
+              lte: new Date(),
+            },
+          },
+        ],
+      },
     },
     orderBy: {
       createdAt: "desc",
@@ -21,6 +34,7 @@ export async function getAllCourses() {
       category: true,
       user: {
         select: {
+          id: true,
           name: true,
         },
       },

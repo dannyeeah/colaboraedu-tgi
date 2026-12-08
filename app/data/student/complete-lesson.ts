@@ -4,7 +4,7 @@ import { unlockAchievements } from "@/lib/achievements";
 import { prisma } from "@/lib/db";
 import { requireStudent } from "./require-student";
 import { revalidatePath } from "next/cache";
-
+import { activeUserFilter } from "@/lib/user-suspension";
 export async function completeLesson(lessonId: string) {
   const session = await requireStudent();
 
@@ -12,23 +12,31 @@ export async function completeLesson(lessonId: string) {
     throw new Error("Aula inválida.");
   }
 
-  const lesson = await prisma.lesson.findUnique({
-    where: { id: lessonId },
-    select: {
-      id: true,
-      Chapter: {
-        select: {
-          Course: {
-            select: {
-              id: true,
-              slug: true,
-              status: true,
-            },
+ const lesson = await prisma.lesson.findFirst({
+  where: {
+    id: lessonId,
+    Chapter: {
+      Course: {
+        status: "Published",
+        user: activeUserFilter(),
+      },
+    },
+  },
+  select: {
+    id: true,
+    Chapter: {
+      select: {
+        Course: {
+          select: {
+            id: true,
+            slug: true,
+            status: true,
           },
         },
       },
     },
-  });
+  },
+});
 
   if (!lesson || lesson.Chapter.Course.status !== "Published") {
     throw new Error("Aula não encontrada.");

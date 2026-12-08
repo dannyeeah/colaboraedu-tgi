@@ -1,24 +1,15 @@
+
 import "server-only";
 
-import { requireAdmin } from "./require-admin";
-import { prisma } from "@/lib/db";
+import { requireUser } from "@/app/data/user/require-user";
 import { redirect } from "next/navigation";
 
 export async function requireSuperAdmin() {
-  const session = await requireAdmin();
+  const session = await requireUser();
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: session.user.id,
-    },
-    select: {
-      role: true,
-      banned: true,
-    },
-  });
-
-  if (!user || user.role !== "superadmin" || user.banned) {
-    redirect("/admin");
+  // Permitir acesso exclusivamente ao superadministrador
+  if (session.user.role !== "superadmin") {
+    redirect("/");
   }
 
   return session;
